@@ -25,6 +25,14 @@ const extMap = {
 
 let currentUser = localStorage.getItem('repos_username') || 'tomato332';
 
+// README 등 외부 마크업 렌더링 전 살균 (localStorage 캐시 포함)
+function renderMarkdown(md) {
+    let html = null;
+    try { html = marked.parse(md); } catch {}
+    if (html !== null && window.DOMPurify) html = DOMPurify.sanitize(html, { ADD_ATTR: ['target', 'rel'] });
+    return html;
+}
+
 function updateProfileUI(username) {
     // 헤더 & 히어로 아바타 업데이트
     document.querySelectorAll('.avatar').forEach(img => {
@@ -227,7 +235,8 @@ function addReadmeButton(div, repo) {
     re.id = `rm-${repo.id}`;
     re.style.display = 'none';
     if (cached) {
-        try { re.innerHTML = marked.parse(cached); } catch { re.textContent = cached; }
+        const html = renderMarkdown(cached);
+        if (html !== null) re.innerHTML = html; else re.textContent = cached;
     }
     const tg = document.createElement('button');
     tg.className = 'readme-toggle';
@@ -237,7 +246,8 @@ function addReadmeButton(div, repo) {
         if (!readmeFetched) {
             const cached2 = localStorage.getItem(`readme_${repo.id}`);
             if (cached2) {
-                try { re.innerHTML = marked.parse(cached2); } catch { re.textContent = cached2; }
+                const html = renderMarkdown(cached2);
+                if (html !== null) re.innerHTML = html; else re.textContent = cached2;
                 readmeFetched = true;
             } else {
                 try {
@@ -245,7 +255,8 @@ function addReadmeButton(div, repo) {
                     if (rr.ok) {
                         const txt = await rr.text();
                         localStorage.setItem(`readme_${repo.id}`, txt);
-                        try { re.innerHTML = marked.parse(txt); } catch { re.textContent = txt; }
+                        const html = renderMarkdown(txt);
+                        if (html !== null) re.innerHTML = html; else re.textContent = txt;
                         readmeFetched = true;
                     }
                 } catch (_) {}
