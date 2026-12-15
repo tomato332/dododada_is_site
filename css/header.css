@@ -67,8 +67,8 @@
 .header-collapse.collapsed { transform: rotate(180deg); }
 .header-collapse.collapsed:hover { transform: rotate(180deg) translate(-1px, -1px); }
 .header-toggle {
-    background: none; border: 2px solid var(--muted);
-    color: var(--muted); cursor: pointer;
+    background: none; border: 2px solid var(--accent);
+    color: var(--text); cursor: pointer;
     padding: 4px 10px; font-size: .55rem;
     font-family: 'Press Start 2P', monospace;
     transition: all .15s;
